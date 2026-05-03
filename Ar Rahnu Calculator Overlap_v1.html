@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<title>Pengiraan Lebihan Ar Rahnu</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f4f7fb;
+  padding: 10px;
+}
+
+.header {
+  background: linear-gradient(135deg, #0f4c81, #1a73e8);
+  color: white;
+  padding: 18px 12px;
+  text-align: center;
+  border-radius: 12px;
+}
+
+.container {
+  width: 100%;
+  max-width: 520px;
+  margin: 20px auto;
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+label {
+  display: block;
+  margin-top: 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #1a73e8;
+  color: white;
+  font-size: 16px;
+}
+
+.reset-btn {
+  background: #e53935;
+}
+
+.result {
+  margin-top: 20px;
+  background: #f1f6ff;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.positive { color: green; font-weight: bold; }
+.negative { color: red; font-weight: bold; }
+
+.small {
+  font-size: 12px;
+  color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>Pengiraan Lebihan Ar Rahnu</h2>
+  <p style="font-size:15px;">By Wan Maliki (Orodesign MAA Registered Dealer ID: WMNHARANY)</p>
+</div>
+
+<div class="container">
+
+  <label>Tarikh Surat Gadaian</label>
+  <input type="date" id="tarikh">
+
+  <label>Berat Emas (gram)</label>
+  <input type="number" id="berat" step="0.01">
+
+  <label>Jenis Emas</label>
+  <select id="jenis">
+    <option value="999">999</option>
+    <option value="916">916</option>
+  </select>
+
+  <label>Harga Emas Semasa Ar Rahnu Hari Ini (RM/g)</label>
+  <input type="number" id="harga" step="0.01">
+
+  <label>Margin Pembiayaan (%)</label>
+  <input type="number" id="margin">
+
+  <label>Jumlah Pinjaman (RM)</label>
+  <input type="number" id="pinjaman" step="0.01">
+
+  <label>Upah Simpan untuk 6 Bulan (RM)</label>
+  <input type="number" id="upah6" step="0.01">
+
+  <div class="small">Rujuk nilai dalam surat gadaian</div>
+
+  <button onclick="kira()">Kira Sekarang</button>
+  <button class="reset-btn" onclick="resetForm()">Reset</button>
+
+  <div class="result" id="result" style="display:none;">
+    <p>Tempoh: <span id="tempoh"></span></p>
+    <p>Upah Simpan (Actual): <span id="upah"></span></p>
+    <p>Lebihan Overlap: <span id="lebihan"></span></p>
+  </div>
+
+</div>
+
+<script>
+function kira() {
+
+  let tarikhInput = document.getElementById("tarikh").value;
+  let berat = parseFloat(document.getElementById("berat").value);
+  let jenis = document.getElementById("jenis").value;
+  let hargaInput = parseFloat(document.getElementById("harga").value);
+  let margin = (parseFloat(document.getElementById("margin").value) || 0) / 100;
+  let pinjaman = parseFloat(document.getElementById("pinjaman").value);
+  let upah6 = parseFloat(document.getElementById("upah6").value);
+
+  if (!tarikhInput || isNaN(berat) || isNaN(hargaInput) || isNaN(pinjaman) || isNaN(upah6)) {
+    alert("Sila isi semua maklumat wajib");
+    return;
+  }
+
+  let tarikh = new Date(tarikhInput);
+  let today = new Date();
+
+  let diffDays = Math.floor((today - tarikh) / (1000 * 60 * 60 * 24));
+
+  let bulan = Math.floor(diffDays / 30);
+  let hari = diffDays % 30;
+
+  let harga = (jenis === "916") ? hargaInput * 0.916 : hargaInput;
+  let nilai = berat * harga;
+
+  let tempDate = new Date(tarikh);
+  tempDate.setMonth(tempDate.getMonth() + 6);
+
+  let actualDays6Month = Math.floor((tempDate - tarikh) / (1000 * 60 * 60 * 24));
+
+  if (actualDays6Month <= 0) {
+    alert("Tarikh tidak sah");
+    return;
+  }
+
+  let upahSehari = upah6 / actualDays6Month;
+  let upah = upahSehari * diffDays;
+
+  let lebihan = (nilai * margin) - upah - pinjaman;
+
+  document.getElementById("result").style.display = "block";
+  document.getElementById("tempoh").innerText = bulan + " bulan " + hari + " hari";
+  document.getElementById("upah").innerText = "RM " + upah.toFixed(2);
+
+  let lebihanEl = document.getElementById("lebihan");
+  lebihanEl.innerText = "RM " + lebihan.toFixed(2);
+  lebihanEl.className = (lebihan >= 0) ? "positive" : "negative";
+}
+
+function resetForm() {
+  document.getElementById("tarikh").value = "";
+  document.getElementById("berat").value = "";
+  document.getElementById("jenis").value = "999";
+  document.getElementById("harga").value = "";
+  document.getElementById("margin").value = "";
+  document.getElementById("pinjaman").value = "";
+  document.getElementById("upah6").value = "";
+  document.getElementById("result").style.display = "none";
+}
+</script>
+
+<div style="
+  text-align:center;
+  font-size:16px;
+  color:#000;
+  margin-top:30px;
+  padding:12px;
+  background: #fff3b0;
+  border: 1px solid #f1c40f;
+  border-radius:8px;
+  font-weight:bold;
+">
+  <b><span style="background:yellow;">DISCLAIMER:</span></b><br>
+  Kalkulator ini adalah untuk tujuan rujukan dan anggaran sahaja.  
+  Pengiraan sebenar tertakluk kepada ketetapan dan pengiraan rasmi pihak Ar Rahnu.
+</div>
+
+</body>
+</html>
